@@ -264,3 +264,407 @@ Before calling an app production ready, confirm these with evidence, not memory:
 9. The developer knows which checklist items were skipped on purpose, and why.
 
 If any answer is "probably", it is not checked yet. Go and check it.
+
+## Senior developer additions
+
+The sections below are the parts experienced developers check even when nobody asked for them. They are not extra decoration. Each one prevents a real class of failure: an app that cannot be changed safely, a release nobody can undo, a crash nobody can reproduce, a user who cannot read the screen, or a support question nobody can answer.
+
+Apply them with the same order rule. Security and data safety first. Then the ability to see problems. Then speed and polish. Scaling and fancy architecture last, and only when the app size justifies it.
+
+### Architecture: keep the app changeable
+
+What: separate the app into clear layers. Screens show data and take input. State or view model code decides what the screen should show. Service or repository code talks to the API, database, and local storage. Model code defines the shape of data. Business rules live in one place, not copied into five screens.
+
+Why: AI built apps often put network calls, validation, formatting, and navigation inside one huge screen file. It works in a demo. Then one small change breaks three other screens, and nobody can tell where a bug lives.
+
+How to do it:
+- One feature folder per feature, for example `features/orders/` with screen, state, and service files inside, or a shared `data/`, `domain/`, `presentation/` split if the project already uses it. Follow the existing structure. Do not restructure a working app just to match a diagram.
+- Screens never call the database or HTTP client directly. They call a service or repository.
+- The repository returns clean models, not raw JSON maps. Parsing errors happen in one place.
+- Keep a single source of truth for each piece of data. If orders live in a store, screens read from the store. Do not keep a second copy in a screen that can drift out of sync.
+- Name things by what they do for the user, not by technology. `OrderRepository` ages better than `FirebaseHelper2`.
+- Delete dead code. Commented out blocks and unused files confuse the next developer and the next agent.
+
+Verify: pick one feature and trace a tap from screen to API and back. Each step should be in the layer that owns it. Search for direct database or HTTP calls inside screen files. There should be none, or a written reason.
+
+Keywords: clean architecture, feature first folders, repository pattern, separation of concerns, single source of truth, dependency injection, loose coupling.
+
+### State management
+
+What: decide how screen state, app state, and server data are stored and updated, and use one approach consistently. In Flutter that may be Provider, Riverpod, Bloc, or plain setState for a truly local toggle. In React it may be component state, context, or a store library. The library matters less than the discipline.
+
+Why: most "app shows old data" and "screen did not update" bugs are state bugs. Two copies of the same list, a loading flag that never resets, or a rebuild that fires a network call again.
+
+Rules:
+- Local state (a checkbox, a tab index) stays in the widget or component.
+- Shared state (logged in user, cart, theme) lives in one store that screens read from.
+- Server data is cached data. Treat it as a copy that can go stale. Know when it refreshes: on open, on pull to refresh, after a write, or on a timer.
+- Every async state has four faces: loading, success with data, success empty, and error with retry. If a screen only handles success, it is not finished.
+- Never trigger network calls inside a build or render function. Load data in an init, effect, or state holder, so rebuilds do not refetch.
+- After a write succeeds, update or invalidate the cached copy. The user should not need to restart the app to see their own change.
+- Guard against use after dispose. A request that finishes after the user left the screen must not crash or update a dead screen.
+
+Verify: rotate the device, switch tabs and come back, kill and reopen the app, and do the main action twice in a row. Data stays correct and no duplicate requests fire.
+
+Keywords: state management, unidirectional data flow, cache invalidation, loading state, empty state, error state, stale data, rebuild.
+
+### Offline behaviour and poor networks
+
+What: decide, screen by screen, what works with no network. At minimum the app opens, shows cached data with a clear "you are offline" note, and does not lose work the user typed.
+
+Why: users ride lifts, enter basements, and run out of data. An app that shows a spinner forever or eats a half written form feels broken, even if the server is fine.
+
+How:
+- Cache the last successful response for main read screens, with a timestamp. Show it offline and label it as possibly old.
+- Queue safe writes (a note, a draft, a like) and send them when the network returns. For money or booking writes, do not queue silently. Tell the user it did not go through and let them retry, with idempotency protection from the payment section.
+- Detect connectivity changes and refresh stale screens when the network comes back, instead of waiting for a restart.
+- Set request timeouts and show a human message with a retry button. Never an endless spinner.
+- Keep drafts locally. Autosave form input so a crash, call, or dead battery does not erase it.
+
+Verify: airplane mode on, open every main screen, try the main action, turn network back on. Nothing crashes, nothing typed is lost, and queued items send once, not twice.
+
+Keywords: offline first, local cache, sync queue, conflict resolution, connectivity listener, draft autosave, retry with backoff.
+
+### Error handling that helps the user
+
+What: every failure path ends in a clear message, a safe state, and a next step. Errors are caught at the layer that can do something about them, logged with context, and shown in plain words.
+
+Why: "Something went wrong" with no retry and no log entry helps nobody. The user leaves, and the developer cannot reproduce it.
+
+Rules:
+- Catch errors where they happen. Convert technical failures into a small set of app errors: network, timeout, unauthorized, validation, server, unknown.
+- Show the user what happened and what to do: "No connection. Check your internet and try again." Keep the technical detail in logs, not on screen.
+- Never show stack traces, SQL text, or server file paths to users. They leak internals and scare people.
+- A failed action must not leave half done state. If saving an order fails after the photo uploaded, either clean up or mark it clearly for retry.
+- Log errors with context: screen, action, app version, user role, and a request id if the server gives one. No passwords, tokens, or full payment data in logs, ever.
+- Global error handler for uncaught errors, so one bad widget shows a fallback screen instead of killing the app. This is the error boundary rule from the reliable section, applied everywhere.
+
+Verify: force failures on purpose. Wrong password, server error response, timeout, malformed data. Each one shows a calm message and a working retry or back path.
+
+Keywords: error boundary, global error handler, typed errors, fallback UI, retry, request id, correlation id.
+
+### Auth flows done properly
+
+What: sign up, login, logout, password reset, email or phone verification, session expiry, and account deletion. All of them, not only the happy login.
+
+Why: auth is where attackers start and where real users get locked out. Half built auth causes both security holes and support tickets.
+
+Checklist for the agent:
+- Login errors use one same text, from the secure section. Rate limit login attempts.
+- Tokens stored in secure storage on mobile, HttpOnly secure cookies on web. Never plain local storage for refresh tokens on web if a safer option exists.
+- Access tokens short lived, refresh tokens rotated, logout actually invalidates the session on the server where possible.
+- Password reset links single use and expiring. After reset, old sessions are signed out.
+- Verification (email link, OTP) has expiry, attempt limits, and a resend cooldown. OTP codes are hashed or compared safely on the server, never trusted from the client.
+- Session expiry mid use sends the user to login with a clear message and returns them to where they were after login, without losing typed work.
+- Account deletion exists if the app holds personal data, and it really deletes or anonymizes data, including files in storage. App stores require this for many apps.
+- Social login (Google, Apple) handled with the same session rules. Apple sign in is required on iOS if other social logins are offered.
+- Deep links into auth screens (reset link, verify link) open the right screen even when the app was closed.
+
+Verify: reset a password with an old link, reuse a reset link, log in on two devices and log out one, let a session expire while typing. Each case behaves safely.
+
+Keywords: session management, token rotation, OTP, magic link, social login, account deletion, deep link auth.
+
+### Data validation, client and server
+
+What: the same rules checked in the app for fast feedback, and again on the server because the server is the real gate.
+
+Why: client only validation is a suggestion. Anyone can call the API directly with bad data: negative prices, 10 MB of text in a name field, a date in the year 3000.
+
+Rules:
+- Define limits for every field: type, required or optional, min and max length, numeric range, allowed values, format (email, phone, date).
+- Reject unknown or extra fields on sensitive endpoints instead of silently saving them. This blocks mass assignment attacks, where a user adds `isAdmin: true` to a request.
+- Sanitize text that will be shown to other users. Escape HTML on web to prevent stored XSS. In mobile, render user text as text, never as markup.
+- Money stored as integer minor units (poisha, cents) or a decimal type, never float. Dates stored in UTC, shown in local time.
+- File uploads follow the safe upload section. Validation includes real type and size on the server.
+
+Verify: send bad data straight to the API with a tool like Postman: missing fields, wrong types, huge strings, negative amounts, extra admin fields. The server rejects each one with a clear error.
+
+Keywords: input validation, sanitization, mass assignment, XSS, schema validation, boundary values.
+
+### API design: versioning, pagination, and contracts
+
+What: APIs that can change without breaking old app versions already on user phones.
+
+Why: you cannot force every user to update today. An API change that breaks last month's app version creates a support wave.
+
+Rules:
+- Version the API (`/v1/`) or use backward compatible changes only: add fields, do not rename or remove fields old clients read.
+- Every list endpoint paginates. Cursor pagination for feeds that change often, page numbers for stable admin lists. Return total count only if it is cheap to compute.
+- Consistent response shape: data, error with a code and message, and pagination info. Clients should not guess.
+- Consistent status codes: 200 success, 201 created, 400 validation, 401 not logged in, 403 logged in but not allowed, 404 not found, 409 conflict, 429 rate limited, 500 server fault.
+- Idempotency keys on once only actions, from the payment section. This applies to orders and bookings too.
+- Document the API where the team will find it, and update the doc in the same change as the code.
+
+Verify: run the previous app version against the new API. Main flows still work. Fetch page 2 of every list and confirm no duplicates or gaps.
+
+Keywords: API versioning, backward compatibility, cursor pagination, status codes, API contract, deprecation.
+
+### Caching strategy, with rules
+
+What: caching is a decision per data type, not a switch you flip once. For each cached thing, write down: where it is cached, how long it lives, and what makes it refresh.
+
+Why: stale cache causes "I updated it but the app shows the old price" bugs. No cache causes slow screens and high server bills. The fix is explicit rules.
+
+Guide:
+- Static assets and images: CDN plus long cache, with versioned file names so updates are picked up.
+- Reference data that rarely changes (categories, settings): cache minutes to hours, refresh in background.
+- User data (profile, orders): short cache or fetch fresh on screen open. Invalidate right after a write.
+- Never cache private responses in shared caches. Mark them private, or do not cache at all.
+- Cache keys include user id and language where the answer differs per user. A shared key serving one user's data to another is a privacy incident.
+- Prevent cache stampedes on hot keys, from the reliable section: one rebuild at a time, others wait or serve slightly stale data.
+
+Verify: change data on the server, open the app, and confirm the new value appears within the rule you wrote. Log out and log in as another user. No trace of the first user remains.
+
+Keywords: cache invalidation, TTL, stale while revalidate, private cache, cache key, CDN cache headers.
+
+### Performance budgets
+
+What: numbers the app must stay under, checked before release. Pick budgets that fit the app, then measure against them.
+
+Why: "Feels slow" arguments go nowhere. A budget turns speed into a test that passes or fails.
+
+Example budgets to adapt:
+- App opens to first useful screen in under 2 seconds on a mid range phone.
+- Main list scrolls at a steady frame rate with 500 items. No visible jank.
+- API p95 under 500 ms for main endpoints, watched after release, from the reliable section.
+- Images served at display size, WebP where possible, lazy loaded below the fold.
+- App download size kept lean. Remove unused assets, fonts, and libraries. Large apps get uninstalled on low storage phones.
+- No screen makes the same request twice on open. Duplicate request prevention from the fast section is part of the budget.
+
+How: profile on a real mid range device, not only an emulator or flagship. Test on slow network throttling. Fix the biggest cost first: usually images, then list rendering, then chatty APIs.
+
+Keywords: performance budget, frame rate, jank, cold start, app size, image optimization, profiling.
+
+### Testing that earns its keep
+
+What: automated tests for the flows that must never break, plus a short manual test script for release day.
+
+Why: untested changes break login and payment quietly. Tests are how a small team moves fast without fear.
+
+Layers, in order of value:
+- Unit tests for pure logic: price calculation, validation, date handling, state transitions. Fast and cheap.
+- Widget or component tests for key screens: empty state, error state, form validation messages.
+- Integration tests for main journeys: sign up, login, create, pay in test mode, upload, logout.
+- Contract checks between app and API, so a renamed field fails in testing, not in production.
+- Test bad cases on purpose: offline, timeout, wrong password, fake upload, double tap pay. The workflow step 4 list is the minimum.
+
+Rules: tests run in CI on every push. A failing test blocks merge. Flaky tests get fixed or removed, never ignored forever. Test data is fake data. Never test against production user data.
+
+Keywords: unit test, widget test, integration test, end to end test, test coverage, regression test, mock, fake data.
+
+### CI/CD and release process
+
+What: every change is built, tested, and released the same way, by a pipeline, not by memory.
+
+Why: manual releases forget steps: wrong version number, debug build shipped, signing key on one laptop. A pipeline makes releases boring, which is the goal.
+
+Minimum pipeline:
+- On push: install dependencies, run lint or analyzer, run tests, build.
+- Version number and build number bumped by rule, not by hand waving. Semantic versioning for the app, monotonic build numbers for stores.
+- Signing keys and store credentials in CI secrets, never in the repo. Rotate them if exposed.
+- Staging build goes to testers first (internal track, TestFlight, or a staging site). Production release is a deliberate step after staging passes.
+- Release notes written for users in plain words, and an internal changelog for the team.
+- Rollback plan known before release: previous version ready, feature flags for risky parts, database changes backward compatible so old code can run on new schema.
+
+Verify: a new team member can ship a test build by following the written steps, without asking where keys live.
+
+Keywords: CI/CD, pipeline, semantic versioning, code signing, staged rollout, release notes, changelog.
+
+### Store release checklist
+
+What: the app store rules that reject builds at the worst moment.
+
+Check before submitting:
+- Privacy policy URL live, and data safety or privacy labels matching what the app really collects.
+- Account deletion path inside the app if accounts exist.
+- Permissions asked only when needed, each with a clear reason. No permission grab on first launch.
+- Test account credentials provided for reviewers if login is required, with demo data that works.
+- Screenshots and description match the current app. No placeholder text, no lorem ipsum, no broken links.
+- Payments follow store rules. Digital goods use store billing where required. Do not steer users around it in the app.
+- Crash free on a fresh install, first launch, and upgrade from the previous version. Test the upgrade path with real old data.
+- Target API level and SDK requirements current for the store.
+
+Keywords: app store review, privacy labels, data safety, permissions, staged rollout, phased release.
+
+### Analytics and crash reporting, with privacy
+
+What: know how the app is used and where it crashes, without collecting data you do not need.
+
+Why: without analytics, product decisions are guesses. Without crash reports, the reliable section error tracking has nothing to work with. With careless analytics, you create a privacy and legal problem.
+
+Rules:
+- Track a small set of events that answer real questions: sign up completed, main action done, payment success, payment failure reason. Not every tap.
+- No personal data in event names or properties. No emails, names, or free text typed by users.
+- Crash reports include app version, device, OS, and the screen or action. Strip tokens and personal data before sending.
+- Respect consent and platform rules. Offer opt out where required, and honor it in code, not only in settings text.
+- Watch dashboards after each release: crash free rate, p95 latency, payment failure rate. A spike means rollback or flag off, fast.
+
+Keywords: analytics events, funnel, crash free rate, retention, consent, data minimization.
+
+### Accessibility
+
+What: the app works for users with low vision, motor difficulties, and screen readers, and for everyone in bright sunlight with one hand free.
+
+Why: accessibility is not charity work. It is reach, store quality signals, and often a legal requirement. It also makes the app better for all users.
+
+Checklist:
+- Touch targets at least about 44 to 48 pixels. Small targets cause wrong taps for everyone.
+- Contrast ratios pass for body text in light and dark mode, from the looks good section.
+- Every icon button has a label a screen reader can speak. Images that carry meaning have descriptions. Decorative images are marked decorative.
+- Text scales with system font size without breaking layout. Test at the largest size.
+- Focus order makes sense for keyboard and switch users. Focus is visible.
+- Colour is never the only signal. Error fields also have text. Success also has an icon or words.
+- Reduced motion respected, from the looks good section.
+
+Verify: turn on the screen reader and complete the main flow. Increase system font size and open every main screen.
+
+Keywords: accessibility, a11y, screen reader, semantics label, touch target, contrast ratio, dynamic type.
+
+### Internationalization and localization
+
+What: the app can speak more than one language and format dates, numbers, and money per country, from the looks good section.
+
+Why: adding a second language later is painful if text is scattered through code. A little structure early saves a rewrite.
+
+Rules:
+- No hard coded user facing strings in screens. Text lives in language files with keys.
+- Dates and times stored in UTC, shown in the user timezone and format. Money stored as amount plus currency, shown per locale.
+- Plural rules handled by the localization system, not by adding an "s".
+- Layouts survive longer words. German and Bangla text can be much longer than English. Test with a long language or pseudo localization.
+- Right to left languages considered if the audience needs them. Icons that imply direction flip where appropriate.
+- Phone numbers stored in international format with country code.
+
+Keywords: i18n, l10n, locale, timezone, currency format, pluralization, RTL.
+
+### Security headers and transport, the details
+
+What: the web and API response headers that close common holes. Mobile apps benefit through the API and any web views they open.
+
+Set and verify:
+- HTTPS everywhere with HSTS on web, so browsers refuse plain HTTP after first visit.
+- CSP limiting script sources, from the secure section. Start in report only mode if unsure, then enforce.
+- X-Content-Type-Options nosniff, so browsers do not guess file types. This supports the safe upload rules.
+- Frame protection (X-Frame-Options or CSP frame ancestors) so your pages cannot be framed for clickjacking.
+- Referrer policy that does not leak private URLs to other sites.
+- CORS allowlist with exact origins. Never reflect any origin with credentials allowed.
+- Cookies HttpOnly, Secure, SameSite, from the secure section.
+- Certificate pinning in mobile apps only with a rotation plan. Pinning without a plan locks users out when the certificate changes.
+
+Verify: scan the site or API with a header checker and read the report. Fix findings one at a time and retest login and payment after header changes.
+
+Keywords: HSTS, CSP, CORS, clickjacking, security headers, TLS, certificate pinning.
+
+### Logging and privacy
+
+What: logs that help debugging at 2 AM and never become a data leak.
+
+Rules:
+- Structured logs with time, level, service, request id, user id (internal id, not email), action, and result.
+- Never log passwords, tokens, OTP codes, full card numbers, or private message content.
+- Log levels used honestly. Errors are things that need attention. Debug logs off or sampled in production.
+- Retention set on purpose. Logs kept forever cost money and hold personal data longer than needed.
+- Access to production logs limited to people who need it, with audit of who looked.
+- Error tracking and analytics follow the same rule: context yes, secrets never.
+
+Keywords: structured logging, log retention, PII, redaction, audit log, request id.
+
+### Feature flags and safe launches
+
+What: new or risky features ship behind a flag that can be turned off without a release, from the reliable section. Here is how to run them well.
+
+Rules:
+- Flag per risky feature, with an owner and a removal date. Old flags are deleted after launch. A flag nobody owns is a bug waiting.
+- Default state is the safe state. If the flag service is unreachable, the app behaves like the old version.
+- Roll out in steps: team, small percent of users, then everyone. Watch crash and error rates at each step.
+- Kill switch tested before launch. Turning it off must actually restore old behaviour, including data written by the new feature.
+- Server side flags for anything security or money related. Client only flags can be tampered with.
+
+Keywords: feature flag, gradual rollout, kill switch, A/B test, remote config.
+
+### Rollback and incident readiness
+
+What: when a release goes bad, the team can return to the last good state quickly and calmly.
+
+Prepare before you need it:
+- Previous app and server versions kept deployable. Database migrations backward compatible, or paired with a tested restore.
+- Backups tested by restoring, from the reliable section. Know how long a restore takes. That number is your real recovery time.
+- A short incident runbook: who decides, how users are informed, where status is posted, how rollback is triggered.
+- Alerts that reach a human, from the reliable section, with thresholds that mean something. Alert fatigue makes people ignore real incidents.
+- After an incident, write what happened, what fixed it, and one change that prevents the same class of failure. Blame the system, not the person.
+
+Keywords: rollback, incident response, runbook, RTO, RPO, postmortem, status page.
+
+### Code quality and documentation
+
+What: the next developer, often future you or an agent, can read the code and understand intent without guessing.
+
+Rules:
+- Linter and formatter run in CI. Style arguments end. The tool decides.
+- Names say intent. Comments explain why, not what the code already says. A comment that repeats the code will rot.
+- README for the project: what it is, how to run it, how to test it, where config lives, how to release. Setup steps tested on a clean machine or clean checkout.
+- Environment variables documented with example values in an example env file. Real secrets never committed.
+- Architecture decisions that were expensive to make get a short note: context, decision, consequence. One paragraph each is enough.
+- TODO comments carry an owner or an issue reference. Orphan TODOs are deleted or turned into issues.
+- Dependencies reviewed before adding: maintained, licensed suitably, size acceptable. Every dependency is code you ship and must update, from the secure section.
+
+Keywords: lint, formatter, static analysis, README, ADR, env example, technical debt.
+
+### Notifications, done with respect
+
+What: push notifications, email, and SMS that users actually want, delivered reliably.
+
+Rules:
+- Ask permission at a moment of value, not on first launch. Explain what the user gains.
+- Every notification deep links to the exact screen, from the looks good section.
+- Transactional messages (receipt, reset, security alert) separate from marketing. Marketing has opt out, honoured immediately.
+- Delivery through a queue with retries and a dead letter queue, from the reliable section. A failed receipt email is retried, not lost.
+- Respect quiet hours and rate limits per user. Ten pushes a day gets the app uninstalled or muted.
+- Tokens refreshed and cleaned. Dead device tokens removed so sends do not fail silently.
+
+Keywords: push notification, FCM, APNs, deep link, opt in, transactional email, delivery queue.
+
+### Search, lists, and data heavy screens
+
+What: screens that stay fast and correct when data grows from demo size to real size.
+
+Rules:
+- Pagination everywhere, from the fast section, with stable ordering. Sort by a field that does not change under the user, or use cursor pagination.
+- Search debounced, with filters, from the looks good section. Search runs on the server for large data, with indexes on searched columns.
+- Empty, loading, and error states for every list. Pull to refresh where users expect it.
+- Images thumbnailed for lists, full size only on detail screens. Lazy load, WebP, fixed aspect boxes to prevent layout shift.
+- Bulk actions confirm destructive operations and report partial failures honestly: "8 deleted, 2 failed" beats a false "Done".
+
+Keywords: pagination, cursor, indexing, debounce, thumbnail, pull to refresh.
+
+### Payments beyond idempotency
+
+What: the rest of money handling, for apps that take payments.
+
+Rules:
+- Amounts calculated on the server from server data. Never trust a total sent by the client.
+- Webhook signatures verified, from the secure section. Webhook handlers idempotent too, because gateways retry webhooks.
+- Payment states explicit: pending, paid, failed, refunded, disputed. The app shows the state from the server, not from local hope.
+- Refunds and cancellations follow the same audit log rule. Who refunded, when, why.
+- Test mode end to end before live keys: success, failure, timeout, webhook retry, refund.
+- Receipts and invoices generated from stored records, so they can be resent months later.
+- Store billing rules followed for digital goods, from the store checklist.
+
+Keywords: payment state machine, webhook idempotency, refund, dispute, reconciliation, test mode.
+
+### Final check, extended
+
+Add these to the release check at the end of this skill:
+
+10. Main flows tested offline and on slow network. Typed work survives.
+11. Previous app version works against the new API.
+12. CI pipeline green: lint, tests, build. Version and build numbers correct.
+13. Staging tested by a human, not only by automation. Rollback path named.
+14. Crash reporting receives a test crash from the release build, with correct version.
+15. Accessibility pass done: screen reader main flow, largest font size, contrast.
+16. Store listing, privacy labels, and permissions match reality. Reviewer test account works.
+17. Logs and analytics checked for secrets and personal data. None present.
+18. Feature flags for risky parts tested in both states. Kill switch works.
+19. README setup steps followed once from a clean checkout. They worked.
+20. The developer can explain, in simple words, what changed in this release and how to undo it.
+
+If an item does not fit the app, mark it not needed yet with a reason. That is a decision. Skipping it silently is an accident.
