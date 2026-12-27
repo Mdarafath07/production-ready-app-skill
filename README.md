@@ -4,6 +4,17 @@
 
 A practical skill for app developers and the AI agents they work with.
 
+**Version:** v1.0.0
+**Release date:** 27 December 2026
+**License:** MIT
+**Works with:** Flutter, React, React Native, native mobile, and web apps
+
+## Description
+
+Production Ready App is a step by step skill that helps you and your AI agent check an app before real users use it. It covers security, backups, error tracking, speed, scaling, and UI polish, in that order. It also sets clear boundaries, so the agent checks your real app first and does not add heavy things your app does not need yet.
+
+You can download the files, install the skill in your agent, or just use it as a checklist yourself. No account, no payment, and no special tool is needed. It is plain text and code examples, so it works with almost any AI agent.
+
 Most apps work fine on the developer's own phone. Production is a different place. Real users double tap the pay button. Networks drop in the middle of a request. Someone uploads a file that is not really a photo. A list that had 20 items in testing now has 20,000. This skill is a checklist for those moments, written so an AI agent can follow it step by step and a human can understand why each step matters.
 
 ## Why use this skill
@@ -37,11 +48,38 @@ You do not need a big app to use it. A college project needs a small part of thi
 | `examples/flutter-notes.md` | How to translate web ideas (cookies, browser cache, error boundaries) into Flutter. |
 | `assets/banner.webp` | The banner image at the top of this file. |
 
+## How to download
+
+Download the zip file from the releases or from the project folder, then unzip it:
+
+```bash
+unzip production-ready-app-skill.zip
+cd production-ready-app-skill
+```
+
+Or clone it with Git:
+
+```bash
+git clone <your-repo-url>/production-ready-app-skill.git
+cd production-ready-app-skill
+```
+
+Current version is **v1.0.0**, released on **27 December 2026**. Check the version line at the top of this file after downloading, so you know you have the latest copy.
+
 ## How to install
 
 ### Option 1: Use it as an agent skill
 
-Copy the `SKILL.md` file into your agent's skills folder, or paste its content into your agent instructions. Then ask:
+Copy the skill into your agent skills folder:
+
+```bash
+# Example, change the folder to match your agent
+mkdir -p ~/.agent/skills/production-ready-app
+cp SKILL.md ~/.agent/skills/production-ready-app/
+cp -r references examples ~/.agent/skills/production-ready-app/
+```
+
+If your agent does not have a skills folder, paste the content of `SKILL.md` into your agent instructions instead. Then ask:
 
 ```text
 Use the Production Ready App skill. Review my app before release.
@@ -59,6 +97,24 @@ Explain the problem in simple words, make the change, and test it.
 ### Option 2: Use it as a human checklist
 
 Open `references/checklist.md` and go through it before every release. Mark each item as done, missing, or not needed for your app. Be honest about the third group. Skipping an item on purpose is fine. Skipping it because nobody remembered is how apps break.
+
+## Benefits
+
+- Fewer bad surprises after release, like double payments, broken uploads, or lost data with no backup.
+- The agent works in a safe order, so important things are fixed before fancy things.
+- You get a clear report: done, missing, and not needed yet. No guessing.
+- It works for small student projects and for public apps. You only apply what fits.
+- It saves review time, because the same checks are written down and reused every release.
+
+## Disadvantages and limits
+
+Be honest about these before you use it:
+
+- This is a checklist and guide, not a magic tool. It does not fix your app by itself. You or your agent still write and test the code.
+- It cannot replace real testing, a security review, or legal advice for payments and user data.
+- Some items need a server or a paid service, like object storage, error tracking, or backups. The skill says when to ask first, but the cost decision is yours.
+- Adding everything at once will slow you down and can break a working app. That is why the order and the "not needed yet" group matter.
+- AI agents can still make mistakes. Always read the change, test the bad case, and keep a backup before release.
 
 ## The order that matters
 
