@@ -35,3 +35,14 @@ This file is for the AI agent using the Production Ready App skill. These rules 
 - Is there a budget for paid services like error tracking or a CDN?
 
 Ask few questions, only the ones that change the plan. If the developer does not know an answer, note it as unknown and continue with the safe default.
+
+## Senior level boundaries
+
+15. **Do not over engineer.** Architecture layers, queues, replicas, and multi region cost time and money. Match the design to the app size and expected users. A clear simple structure beats a copied enterprise diagram.
+16. **Do not rewrite to fix.** Prefer the smallest change that fixes the problem inside the existing stack and structure. A rewrite proposal needs cost, risk, and a migration plan, and the developer's clear yes.
+17. **Measure before optimizing.** Profile first, then fix the biggest cost. Guessing at performance wastes effort and can add bugs.
+18. **Protect privacy by default.** Collect less data, log less data, share less data. If a feature needs personal data, say why, where it is stored, and how it is deleted.
+19. **Respect platform and store rules.** Billing, permissions, account deletion, and privacy labels are release blockers, not paperwork. Check them before submission day.
+20. **Leave the project runnable.** After your change, the app builds, tests pass, and README steps still work. If you changed setup, update the README in the same change.
+21. **Name trade offs plainly.** Faster versus fresher data, stricter security versus smoother login, more tests versus slower delivery. The developer decides with eyes open.
+22. **No filler work.** Do not add libraries, flags, dashboards, or abstractions that no current need justifies. Every addition must answer: what failure does this prevent, for this app, now?

@@ -124,3 +124,92 @@ Use this list before a release. Mark each item as done, missing, or not needed y
 - [ ] Tooltips on icon buttons
 - [ ] Bulk actions on lists
 - [ ] Dates and money formatted by country
+
+## Architecture and state
+- [ ] Screens, state, services, and models separated; screens do not call API or database directly
+- [ ] Single source of truth per data type; no drifting copies
+- [ ] One state management approach used consistently
+- [ ] Every async screen handles loading, data, empty, and error with retry
+- [ ] No network calls inside build or render; no use after dispose crashes
+- [ ] Dead code and commented out blocks removed
+
+## Offline and errors
+- [ ] Main screens open offline with cached data labelled as possibly old
+- [ ] Safe writes queue and sync once; money writes never queue silently
+- [ ] Drafts autosaved and restored after crash or back press
+- [ ] Timeouts on all requests with human message and retry
+- [ ] Errors converted to plain messages; no stack traces shown to users
+- [ ] Failed actions leave no half done state
+
+## Auth and validation
+- [ ] Sign up, login, logout, reset, verification, expiry, account deletion all work
+- [ ] Reset links single use and expiring; old sessions signed out after reset
+- [ ] OTP expiry, attempt limits, resend cooldown
+- [ ] Session expiry returns user to where they were, work preserved
+- [ ] Server validation for type, length, range, allowed values on every field
+- [ ] Extra fields rejected on sensitive endpoints (no mass assignment)
+- [ ] Money as integer minor units or decimal; dates stored in UTC
+- [ ] User text escaped or rendered as text (no stored XSS)
+
+## API and caching
+- [ ] API versioned or backward compatible; old app version tested against new API
+- [ ] All lists paginated with stable ordering
+- [ ] Consistent response shape and status codes
+- [ ] Cache rules written per data type: where, how long, what refreshes
+- [ ] Private responses never in shared cache; cache keys include user where needed
+- [ ] Logout and login as another user shows no previous user data
+
+## Performance
+- [ ] Performance budgets set and measured on a mid range device
+- [ ] Cold start, list scrolling, and p95 latency within budget
+- [ ] Images at display size, WebP, lazy loaded, thumbnails in lists
+- [ ] App size reviewed; unused assets and libraries removed
+- [ ] Tested on slow network throttling
+
+## Testing, CI/CD, release
+- [ ] Unit tests for logic, widget or component tests for key screens
+- [ ] Integration tests for sign up, login, main action, payment test mode, upload
+- [ ] Bad cases tested: offline, timeout, wrong password, fake upload, double tap
+- [ ] CI runs lint, tests, build on every push; failing test blocks merge
+- [ ] Version and build numbers bumped by rule; signing keys in CI secrets
+- [ ] Staging build tested by a human before production
+- [ ] Release notes and internal changelog written
+- [ ] Rollback path ready and named; migrations backward compatible
+
+## Store release
+- [ ] Privacy policy live; privacy labels match real data collection
+- [ ] Account deletion inside the app
+- [ ] Permissions minimal, asked in context, with reasons
+- [ ] Reviewer test account works with demo data
+- [ ] Screenshots and description match current app; no placeholder text
+- [ ] Upgrade from previous version tested with old data
+- [ ] Store billing rules followed for digital goods
+
+## Analytics, accessibility, i18n
+- [ ] Small set of analytics events; no personal data in events
+- [ ] Crash reports include version and device, no secrets or personal data
+- [ ] Consent and opt out honoured in code
+- [ ] Touch targets about 44 to 48 pixels; contrast passes both modes
+- [ ] Icon buttons labelled for screen readers; meaning images described
+- [ ] Largest system font size tested; colour never the only signal
+- [ ] No hard coded user facing strings; language files used
+- [ ] Dates, money, phone numbers formatted per locale; stored neutrally
+- [ ] Layouts survive long words; RTL considered if audience needs it
+
+## Security headers, logging, flags, incidents
+- [ ] HSTS, CSP, nosniff, frame protection, referrer policy set (web and API)
+- [ ] CORS allowlist exact; no reflected origin with credentials
+- [ ] Structured logs with request id; no passwords, tokens, OTP, card data
+- [ ] Log retention and access limits set
+- [ ] Feature flags have owner and removal date; default is safe state
+- [ ] Kill switch tested; gradual rollout watched at each step
+- [ ] Incident runbook written; alerts reach a human
+- [ ] Restore time known from a real restore test
+
+## Code quality and docs
+- [ ] Linter and formatter in CI
+- [ ] README setup, test, config, release steps tested from clean checkout
+- [ ] Example env file with dummy values; no real secrets committed
+- [ ] Expensive decisions noted briefly (context, decision, consequence)
+- [ ] Dependencies reviewed: maintained, licensed, size acceptable
+- [ ] Notifications deep link correctly; marketing opt out honoured
