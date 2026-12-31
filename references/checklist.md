@@ -213,3 +213,17 @@ Use this list before a release. Mark each item as done, missing, or not needed y
 - [ ] Expensive decisions noted briefly (context, decision, consequence)
 - [ ] Dependencies reviewed: maintained, licensed, size acceptable
 - [ ] Notifications deep link correctly; marketing opt out honoured
+
+## Premium micro-interactions
+- [ ] Each animation asked for by name, number, and trigger, added one at a time and tested on device
+- [ ] Skeleton placeholders match real card shape, crossfade about 200ms, no layout shift, timeout shows error with retry
+- [ ] Tab indicator glides on a spring about 300ms and retargets cleanly on fast taps
+- [ ] Like heart fills like liquid with one soft bounce, rolls back if the server call fails
+- [ ] Tapped photo morphs into detail screen photo, back gesture and slow network still behave
+- [ ] Drag tilt follows finger speed, clamps small, springs back flat, taps still register
+- [ ] Picker or slider snaps per step with one light haptic tick per value change, system haptics setting respected
+- [ ] Price or count rolls only changed digits, final total always correct and readable as one number
+- [ ] Sheet opening scales screen behind to about 0.92 and dims it, close restores scroll and input
+- [ ] Serious actions like Pay use about 1 second hold to confirm, early release cancels, accessible alternative exists
+- [ ] Action button becomes its own loader, checkmark only after real confirmation, failure returns label with retry
+- [ ] Reduced motion, haptics off, screen reader, mid range device, and rapid taps all tested

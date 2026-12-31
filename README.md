@@ -4,14 +4,14 @@
 
 A practical skill for app developers and the AI agents they work with.
 
-**Version:** v1.1.0
-**Release date:** 27 December 2026
+**Version:** v1.2.0
+**Release date:** 31 December 2026
 **License:** MIT
 **Works with:** Flutter, React, React Native, native mobile, and web apps
 
 ## Description
 
-Production Ready App is a step by step skill that helps you and your AI agent check an app before real users use it. It covers security, backups, error tracking, speed, scaling, and UI polish, in that order. Version 1.1.0 adds senior developer sections: architecture, state management, offline behaviour, auth flows, validation, API versioning, caching rules, performance budgets, testing, CI/CD, store release, analytics and crash privacy, accessibility, localization, security headers, logging privacy, feature flags, rollback and incident readiness, notifications, and code quality. It also sets clear boundaries, so the agent checks your real app first and does not add heavy things your app does not need yet.
+Production Ready App is a step by step skill that helps you and your AI agent check an app before real users use it. It covers security, backups, error tracking, speed, scaling, and UI polish, in that order. Version 1.2.0 adds premium micro-interactions: ten named patterns with exact numbers, like a 200ms skeleton crossfade, a 300ms tab pill glide, liquid heart, shared element photo transition, velocity tilt, haptic detents, number roll, stack recede to 0.92, 1 second hold to confirm, and button to progress, plus the rule behind them. Do not ask an agent to make it premium. Name the pattern, give a number, and say when it runs. Version 1.1.0 added senior developer sections: architecture, state management, offline behaviour, auth flows, validation, API versioning, caching rules, performance budgets, testing, CI/CD, store release, analytics and crash privacy, accessibility, localization, security headers, logging privacy, feature flags, rollback and incident readiness, notifications, and code quality. It also sets clear boundaries, so the agent checks your real app first and does not add heavy things your app does not need yet.
 
 You can download the files, install the skill in your agent, or just use it as a checklist yourself. No account, no payment, and no special tool is needed. It is plain text and code examples, so it works with almost any AI agent.
 
@@ -64,7 +64,7 @@ git clone <your-repo-url>/production-ready-app-skill.git
 cd production-ready-app-skill
 ```
 
-Current version is **v1.1.0**, released on **27 December 2026**. Check the version line at the top of this file after downloading, so you know you have the latest copy.
+Current version is **v1.2.0**, released on **31 December 2026**. Check the version line at the top of this file after downloading, so you know you have the latest copy.
 
 ## How to install
 

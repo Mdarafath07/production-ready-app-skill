@@ -1,6 +1,6 @@
 ---
 name: production-ready-app
-description: Review and improve an app before production release. Use when a developer asks to make an app production ready, secure an app, prepare for launch, fix payments that charge twice, make file uploads safe, speed up an app, or check what is missing before real users arrive. Covers security, reliability, speed, scaling, and UI polish, in that order, with boundaries so the agent checks first and changes one item at a time.
+description: Review and improve an app before production release. Use when a developer asks to make an app production ready, secure an app, prepare for launch, fix payments that charge twice, make file uploads safe, speed up an app, or check what is missing before real users arrive. Covers security, reliability, speed, scaling, UI polish, and premium micro-interactions with exact timings, in that order, with boundaries so the agent checks first and changes one item at a time.
 ---
 
 # Production Ready App
@@ -650,6 +650,48 @@ Rules:
 - Store billing rules followed for digital goods, from the store checklist.
 
 Keywords: payment state machine, webhook idempotency, refund, dispute, reconciliation, test mode.
+
+
+### Premium micro-interactions: name it, number it, time it
+
+What: small motion and touch feedback that makes an app feel carefully made instead of generated. This builds on the skeleton, transition, optimistic UI, and button feedback rules in the Looks good section. It does not replace them, and it never comes before security, backups, and error tracking.
+
+The core trick: do not tell an agent to "make it premium". That word gives the agent nothing to build. Name the interaction, give a number, and say when it should happen. For example, name the pattern, then give the duration, scale, or hold time, then give the trigger. Add one pattern at a time, test it on a real device, and keep it only if it still feels good at normal speed.
+
+Rules for every pattern below:
+- Motion must be interruptible. If the user taps, scrolls, or goes back mid animation, the app responds at once. Never lock the screen for decoration.
+- Respect reduced motion and haptics settings. With reduced motion on, use a short fade or no movement. With haptics off, stay silent.
+- Keep it smooth on a mid range phone. Animate transform and opacity where possible, not layout size on every frame. Test with a long list and slow network, not only on a flagship.
+- Feedback must tell the truth. A success animation runs only after the server confirms, for anything involving money, orders, or saved data. Optimistic motion is only for safe, reversible actions.
+- Every gesture needs a plain alternative. Hold, swipe, and tilt cannot be the only way to do an important action. Screen reader and switch users need a normal button path.
+
+The ten patterns:
+
+1. **Skeleton handoff.** Show skeleton placeholders in the exact shape and size of the real cards, then crossfade to real content in about 200ms when data arrives. Why: the screen keeps its shape, so nothing jumps and the wait feels shorter. How: build the skeleton from the same layout as the card, reserve image boxes at final aspect ratio, and crossfade opacity only. Do not show a skeleton for data that arrives instantly, and do not leave one spinning forever. After a timeout, show the error state with retry. Verify: throttle the network, open the screen, and confirm no layout shift when content lands.
+
+2. **Tab pill glide.** One selected pill or underline slides between tabs on a spring, about 300ms, instead of jumping. Why: the eye follows where selection went, so navigation feels connected. How: animate the indicator position and width together, let a fast second tap retarget the spring from its current place, and keep the tab labels readable during the move. Verify: tap tabs quickly in a row. The pill follows without lag, flicker, or blocking the tap.
+
+3. **Liquid heart.** When a user likes something, the heart fills from the bottom like liquid, then gives one soft bounce. Why: a like is a small emotional action, and a plain colour swap feels dead. How: clip the fill inside the heart shape, animate fill height up, then one small scale bounce. Unliking should reverse calmly, not bounce. Keep the tap target at least 44 to 48 pixels even if the icon is small. Verify: like and unlike repeatedly. State, count, and icon always agree, and a failed server call rolls the heart back with a quiet message.
+
+4. **Shared element transition.** The photo or card the user taps morphs into the large photo or header on the next screen. Why: the user sees it is the same item, so they never feel lost between screens. How: use the platform shared element or hero transition with one stable tag per item, keep the same image crop logic on both screens, and fade the rest of the new screen in around it. If the detail image fails to load, keep the thumbnail visible instead of a blank box. Verify: open and close the detail screen several times, including with slow network. No jump, no stretched image, back gesture still works.
+
+5. **Velocity tilt.** A photo or card tilts slightly with the speed of the finger dragging it, then springs back when released. Why: the surface feels physical, like it has weight. How: map drag velocity to a small rotation, clamp it to a few degrees so text stays readable, and spring back with no overshoot wobble that lasts. Do not use tilt on screens where precise reading matters, like forms or payment details. Verify: drag fast and slow. Fast drag tilts a little more, release always settles flat, and taps still register.
+
+6. **Haptic detents.** In a picker, slider, or size selector, the value snaps to each step with one light haptic tick per step. Why: the finger feels the steps, so choosing a size or quantity is accurate without staring at the screen. How: fire one light tick only when the snapped value actually changes, never on every frame, and stop at the ends with a slightly firmer tick or none. Respect the system haptics setting. Verify: slide slowly and fast. Ticks match value changes one to one, with no buzzing stream.
+
+7. **Number roll.** When a price, total, or count changes, only the digits that changed roll to their new value. Unchanged digits stay still. Why: the user sees exactly what changed, which builds trust on money screens. How: split the formatted number into characters, animate changed digits vertically, keep currency symbol, commas, and decimal point fixed, and keep the final value readable for screen readers as one number. If the value changes many times per second, skip the roll and show the number plainly. Verify: change quantity in a cart. Only changed digits move, the total is correct, and rapid taps never show a wrong intermediate total as final.
+
+8. **Stack recede.** When a bag, cart, or menu opens as a sheet, the screen behind scales down to about 0.92 and dims. Closing the sheet restores it. Why: the user understands the sheet sits on top of their place, and closing returns them to it. How: animate scale and dim together with the sheet, keep the behind screen non interactive while the sheet is open, and restore scroll position exactly on close. On small screens, make sure the scaled screen does not reveal ugly empty edges. Verify: open and close the sheet from a scrolled list. Position, selection, and typed input survive.
+
+9. **Hold to confirm.** For a serious action like Pay, the user presses and holds for about 1 second, with visible progress filling the button. Letting go early cancels. Why: it prevents accidental money actions better than a plain tap, without a clumsy dialog. How: show progress during the hold, cancel cleanly on release, and only then start the payment, still with the idempotency key from the payment section. Hold to confirm is not a security feature and never replaces server checks. Provide an accessible alternative, for example a confirm dialog with a normal button, for users who cannot hold. Verify: release at half hold and confirm nothing was charged. Complete the hold and confirm exactly one charge, even with a network retry.
+
+10. **Button to progress.** The action button becomes its own loader while work runs, then draws a checkmark on success, or shows a clear error state on failure. Why: feedback stays where the finger already is, so the user never hunts for a spinner. How: keep the button width stable so layout does not jump, disable repeat taps while running, and draw the checkmark only after real confirmation for money or saved data. On failure, return the button to its label with a plain error message near it and a retry path. Verify: run success, failure, and timeout cases. The button never shows success for work that did not finish.
+
+How to ask an agent for these: one line per pattern, with name, number, and trigger. Say the pattern name, the duration or scale, and the moment it runs. Then ask for one pattern, test it on device, and only then ask for the next. Asking for all ten at once usually produces ten half broken animations.
+
+Verify the set: reduced motion on, haptics off, screen reader main flow, mid range device, slow network, rapid repeated taps. Premium that breaks any of these is not premium.
+
+Keywords: micro-interactions, skeleton crossfade, spring animation, shared element transition, hero transition, haptic feedback, hold to confirm, number roll, sheet presentation, motion design.
 
 ### Final check, extended
 
