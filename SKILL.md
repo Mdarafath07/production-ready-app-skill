@@ -1,6 +1,6 @@
 ---
 name: production-ready-app
-description: Review and improve an app before production release. Use when a developer asks to make an app production ready, secure an app, prepare for launch, fix payments that charge twice, make file uploads safe, speed up an app, or check what is missing before real users arrive. Covers security, reliability, speed, scaling, UI polish, and premium micro-interactions with exact timings, in that order, with boundaries so the agent checks first and changes one item at a time.
+description: Review and improve an app before production release. Use when a developer asks to make an app production ready, secure an app, prepare for launch, fix payments that charge twice, make file uploads safe, speed up an app, or check what is missing before real users arrive. Covers security, reliability, speed, scaling, UI polish, designer methods (design system, 8 point grid, type scale, 60-30-10 colour, Three.js hero, GSAP ScrollTrigger), and premium micro-interactions with exact timings, in that order, with boundaries so the agent checks first and changes one item at a time.
 ---
 
 # Production Ready App
@@ -651,6 +651,193 @@ Rules:
 
 Keywords: payment state machine, webhook idempotency, refund, dispute, reconciliation, test mode.
 
+
+### Designer methods: stop asking for premium, give the system
+
+What: seven design methods that stop an AI built website or app from looking like every other AI built site, usually a purple gradient, random spacing, one font size everywhere, and decoration with no system behind it. The fix is not the word premium. The fix is a small set of locked decisions made before screens are built, then followed on every screen.
+
+When to use this section: at the start of a new website, landing page, portfolio, dashboard, or app redesign, and again when a finished UI looks generic, crowded, or inconsistent. Do not use it to repaint a working product before security, backups, and error tracking. Design polish still comes after those, in the order this skill sets.
+
+Anti-generic-AI check: the default AI look is a purple gradient, glass cards everywhere, random spacing, and one font size doing every job. If the first draft could belong to any product, it is not designed yet. Before and after example: a travel site called raasta started as that generic purple template, then became designed once the system was locked, three colours in 60-30-10 proportions, spacing on the 8 point grid, a real type scale, a Three.js hero with purpose, scroll moving from night to day, and buttons that answer. Judge your draft the same way: name the locked system, or admit it is still the template. Note that violet used deliberately as the 30 percent support colour in Method 4 is a choice with a job, which is different from an unexamined purple gradient covering everything.
+
+How the agent must work with these methods:
+
+1. Lock the system first, in writing, before building screens. Colours, fonts, spacing, type sizes, radius, and shadow go into named tokens in one place. No screen invents its own values.
+2. Build one real screen with the tokens. Check it on a small phone and a desktop width. Fix the tokens, not the screen, when something feels off everywhere.
+3. Only then build the remaining screens from the same tokens. A new value is allowed only when the system truly lacks one, and then it is added to the system with a name, not pasted into one screen.
+4. Add motion last, one pattern at a time, using the micro-interactions section below. Motion on top of a broken layout only makes the breakage move.
+
+#### Method 1: Design system, lock colours, fonts, and spacing first
+
+Prompt template to give the agent, adapted from a verified on-screen example: "Lock 3 colours, 2 fonts and 1 spacing scale. Use only these." Name the three colour swatches by role, for example Ink for text, Accent for action, and Surface for cards and background, then add the support roles below only where the product needs them. The locked spacing scale in that example was 8, 16, 24, 32, 48. Treat those as the default steps, and add a step only through the system, never inside one screen.
+
+What it means: before any screen, decide the full visual vocabulary and write it as tokens, for example CSS variables, a Tailwind theme, a Flutter ThemeData with extensions, or a tokens file the whole project imports.
+
+Lock these groups, with names by role, not by look:
+
+- Colour roles: `bg`, `surface`, `surface-raised`, `text`, `text-muted`, `border`, `accent`, `accent-text` (text that sits on accent), `success`, `warning`, `danger`. Role names survive a rebrand. Names like `purple-500` scattered in screens do not.
+- Font roles: `font-display` for headlines, `font-body` for reading text, and `font-mono` only if numbers, code, or data need it. Two families is enough for almost every product. A third family needs a written reason.
+- Spacing scale: see Method 2. Radius scale: for example `radius-sm 8`, `radius-md 12`, `radius-lg 16`, `radius-full 999`. Pick one corner personality and keep it. Mixing sharp cards, pill buttons, and huge rounded modals on one screen reads as generated.
+- Shadow or elevation: at most three levels, for example resting card, raised card or dropdown, modal. On dark themes, prefer a lighter surface and a border over heavy shadow.
+- Icon style: one icon set, one stroke weight, one size grid, for example 20 or 24. Do not mix filled, outline, and emoji icons in one interface.
+
+Steps for the agent:
+
+1. Ask what the product is, who uses it, and what feeling fits: calm bank, playful learning app, serious developer tool. Derive the palette and fonts from that answer, not from a default purple gradient.
+2. Write the tokens file first and show it. Include a light and a dark value for every colour role if dark mode is supported.
+3. Check every text and background pair for contrast before building. Body text needs at least 4.5 to 1. Large headlines need at least 3 to 1. Fix the token, not each screen.
+4. Build components from tokens only: button, input, card, badge, modal, toast. If a component needs a value that is not a token, stop and add the token properly.
+
+Do not: hardcode hex colours inside screens, load five Google Fonts because each section wanted one, or copy a palette from a screenshot without checking contrast. Do not use a purple to blue gradient as the brand unless the brand truly is that. It is the most recognised sign of an untouched AI template.
+
+Verify: search the codebase for raw hex values and raw pixel spacing outside the tokens file. The count should be near zero, and every exception should have a comment saying why. Change the accent token once and confirm the whole app follows.
+
+#### Method 2: Eight point grid, every spacing a multiple of 8
+
+Prompt template: "Put every gap on an 8px grid: 8, 16, 24, 32, 48." Use those five steps for normal gaps, padding, and section rhythm. The 4 and 12 steps below are tight-place exceptions for icon to label and similar micro gaps, not a licence to invent 13, 17, or 22.
+
+What it means: all spacing, padding, margins, gaps, and component heights come from one scale built on 8: 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96. The 4 and 12 steps exist for tight places like icon to label gaps. Everything else steps by 8 or more.
+
+Give the steps names so screens stop guessing: `space-1 4`, `space-2 8`, `space-3 12`, `space-4 16`, `space-6 24`, `space-8 32`, `space-12 48`, `space-16 64`, `space-24 96`.
+
+Practical defaults that work on most products:
+
+- Screen edge padding: 16 on phones, 24 on tablets, 32 or more on desktop, with a max content width so lines do not stretch forever. Reading content usually caps near 640 to 720. Dashboards and marketing pages cap wider, near 1120 to 1280.
+- Inside a card: 16 padding for compact cards, 24 for roomy cards. Gap between stacked cards: 12 or 16. Gap between page sections: 48 to 96, bigger than any gap inside a section, so grouping is visible without lines everywhere.
+- Button height: 40 compact, 48 default, 56 large or primary mobile action. Touch targets stay at least 44 to 48 tall even when the visible button is smaller.
+- Icon to label gap: 8. Label to input gap: 8. Input to helper or error text gap: 4 or 8, used the same way in every form.
+
+Why it works: related things sit close, unrelated things sit far, and the eye reads the grouping before it reads the words. Random values like 13, 17, and 22 destroy that signal quietly.
+
+Do not: nudge one element by 3 pixels to make a screenshot look right. If alignment is wrong, the layout or the token is wrong. Do not use spacing to push content into place where a proper layout, flex, grid, or alignment, belongs.
+
+Verify: turn on layout guides or inspect three screens. Every gap should be a named step. Squint at the page from far away. Groups should still read as groups.
+
+#### Method 3: Type scale, big headline, calm body, clear labels
+
+Prompt template from the verified example: "Use 3 text sizes: 124px headline, 30px body, 26px label." Those exact numbers suit a large desktop hero, not a phone screen. Keep the ratio and the three clear jobs, then scale down responsively: headline largest by far, body calm and readable, label smaller and quiet. On mobile that usually lands near the scale below. Never ship 124px, 30px, and 26px literally on a small screen, and never flatten them until headline, body, and label look the same.
+
+What it means: text sizes come from a fixed scale with clear jobs, instead of every heading being a slightly different size. A scale that works for most web and app products:
+
+- Display or hero headline: 40 to 56 on desktop, 32 to 40 on phones, line height 1.05 to 1.15, weight 700 or 800, letter spacing slightly tight, for example -0.02em.
+- Page title, H1: 28 to 32, line height 1.2, weight 700.
+- Section title, H2: 22 to 24, line height 1.25, weight 600 or 700.
+- Card or block title, H3: 17 to 18, line height 1.35, weight 600.
+- Body: 16, line height 1.5 to 1.65, weight 400. Never set long reading text below 15 on phones. Small body, where space is tight: 14, line height 1.5.
+- Label and caption: 12 to 13, line height 1.4, weight 500 or 600. Uppercase labels get letter spacing near 0.04em to 0.08em and are used sparingly, for eyebrows and table headers, not whole paragraphs.
+- Button text: 15 or 16, weight 600. Money and data numbers: tabular figures if the font supports them, so columns and totals do not wobble when digits change.
+
+Rules that make it feel designed:
+
+1. One headline per screen or section. If everything is bold and large, nothing is the headline.
+2. Hierarchy comes from size, weight, and colour together. A muted 14 label above a 28 title reads clearly. Three bold lines in a row do not.
+3. Keep line length readable: about 45 to 75 characters for paragraphs. Full width text on a wide monitor is a layout bug, not a style.
+4. Left align body text in left to right languages. Centre only short hero lines, empty states, and single messages. Never centre long paragraphs or form labels.
+5. Use real text, never text baked into images. Baked text breaks zoom, translation, search, and screen readers.
+
+Do not: use light grey 12 pixel text for important information, italic for long passages, or more than two font weights per family without a reason. Do not shrink text to fit a crowded screen. Cut content or fix the layout.
+
+Verify: zoom the browser or set the phone font to its largest size. Layout survives, nothing clips, headlines wrap cleanly. Read the screen in greyscale. Hierarchy should still be obvious from size and weight alone.
+
+#### Method 4: 60-30-10 rule, three colours in the right amounts
+
+Prompt template from the verified example: "Colour it 60-30-10: dusk sky, deep violet, orange button." Read it as proportions with jobs: 60 percent base, here the dusk sky background; 30 percent support, here deep violet surfaces and regions; 10 percent button and accent, here orange reserved for the primary action. Copy the structure, not the palette. Choose base, support, and accent from the product, then hold the proportions.
+
+What it means: divide the visible colour of a screen roughly into 60 percent neutral base, 30 percent supporting colour, and 10 percent accent. It is a proportion guide for the eye, not a pixel counting exercise.
+
+- 60, the base: background and large surfaces. Usually a quiet neutral, off white, warm grey, deep charcoal, or a very desaturated brand tint. This is what makes the product feel calm.
+- 30, the support: cards, sidebars, headers, secondary buttons, borders, muted text areas. A related neutral or a soft version of the brand colour. It separates regions without shouting.
+- 10, the accent: the one colour that means act here. Primary buttons, active tab, links, selected state, key numbers, small highlights. Because it is rare, the eye trusts it.
+
+Steps for the agent:
+
+1. Pick the accent from the brand or product feeling, then build the neutrals to sit well with it, warm neutrals with warm accents, cool neutrals with cool accents.
+2. Assign each colour role from Method 1 to one of the three bands. If a colour does not fit a band, it probably does not belong on the screen.
+3. Reserve success, warning, and danger colours for meaning only. A red button that is not destructive teaches users to ignore red.
+4. Check the screen at a glance. If five elements compete in accent colour, demote four of them to support or neutral. One primary action per view is the usual answer.
+
+Do not: give every card its own bright colour, use accent for body text, or put accent text on an accent tint without checking contrast. Do not add a second accent because a section felt boring. Fix spacing and type first, Methods 2 and 3.
+
+Verify: screenshot the main screens and blur them or shrink them small. One colour should clearly dominate, one should support, and small pops of accent should mark the actions. If the thumbnail looks like confetti, the proportions are wrong.
+
+#### Method 5: Three.js hero, real 3D that earns its place
+
+Prompt template: "Make a Three.js hero: 3D glass cards that follow my cursor." Glass cards are one subject, not a requirement. Whatever the subject, cursor following means a small eased tilt or parallax of a few degrees, with the poster fallback, pause off screen, mobile calm version, and reduced motion still described below.
+
+What it means: a hero section with a real 3D scene, for example product cards, a device, or abstract shapes rendered with Three.js or an equivalent, that respond gently to the cursor or device tilt. Done well, it signals craft in the first second. Done badly, it is a slow, battery hungry decoration that hides the headline.
+
+Use it only when all of these are true: the page is a marketing, portfolio, or product landing page; the 3D subject is the product or clearly supports the story; and the team can afford the performance work below. Do not put a 3D hero inside a banking flow, a form, a dashboard people use all day, or an app where users came to finish a task.
+
+Build rules:
+
+1. The headline, subtext, and primary action render as normal HTML above or beside the canvas, readable before the 3D loads and if it never loads. The canvas is decoration or product display, never the only place information lives.
+2. Ship a static poster image or CSS fallback first, then enhance to 3D after load. If WebGL is unavailable, blocked, or too slow, the poster stays and nothing looks broken.
+3. Keep the scene small: few objects, reused geometry and materials, compressed textures, no giant model files. A hero that downloads several megabytes before the headline is readable has failed, however pretty it spins.
+4. Cursor response stays subtle: small rotation or parallax, eased, clamped to a few degrees. The scene must never chase the cursor wildly, block clicks, or steal scroll. Set pointer events so text and buttons stay clickable.
+5. Pause rendering when the hero is off screen or the tab is hidden. Cap pixel ratio, for example at 2, and lower it on weak devices. Watch frame rate on a mid range phone, not only a desktop GPU.
+6. Mobile gets a calmer version or the poster. Touch drag on the hero must not fight page scroll. If the user cannot scroll past the hero comfortably, the hero is wrong.
+7. Respect reduced motion: no auto rotation, no cursor following, show the still composition. Provide the same message in text for screen readers, and mark the canvas as decorative when it carries no unique information.
+
+Do not: autoplay sound, trap the user in a full screen canvas with no visible way down, or use 3D to hide weak copy. If removing the 3D makes the page say nothing, fix the words first.
+
+Verify: load on a throttled connection and a mid range phone. Headline and action are usable fast, scrolling is smooth, battery and heat stay normal for a minute of viewing, reduced motion shows a still hero, and disabling WebGL still leaves a good looking page.
+
+#### Method 6: GSAP ScrollTrigger, scroll tells the story
+
+Prompt template: "With GSAP ScrollTrigger, scroll moves me from night to day." Build it as named states on one scrubbed timeline, for example night, then morning, then journey, where background, light, and content change together as scroll progresses. Each state must still read as complete content on its own, and reduced motion or no JavaScript must show the content without the journey.
+
+What it means: scroll driven animation, commonly with GSAP and its ScrollTrigger plugin, where sections reveal, pin, or transform as the user scrolls. The classic example is a scene that changes as you scroll, night turning to morning, a product rotating through its features, or steps building one by one. The scroll position becomes the timeline.
+
+Use it on marketing pages, product stories, portfolios, and onboarding style explainers. Do not use scroll hijacking inside task flows, settings, checkout, or long reading pages where users need find in page, anchors, and predictable position.
+
+Build rules:
+
+1. Content first, animation second. Every section must be readable and complete with JavaScript off, animation libraries blocked, or reduced motion on. Animation reveals content, it never gates it.
+2. Animate transform and opacity. Avoid animating width, height, top, and left on scroll, which forces layout work and causes jank. Use scrub only where the motion truly should follow scroll position, and keep scrub smoothing gentle.
+3. Pin sparingly. One pinned storytelling section per page is usually enough. While pinned, show progress or a clear sense of how much remains, and make sure the user can always scroll through and out. A pin that feels stuck is a bug users report as a broken page.
+4. Trigger points must survive real content: different screen heights, font scaling, translated text, and images loading late. Refresh trigger positions after fonts and images load, and reserve image space so layout does not shift under the animation.
+5. Keep each reveal short and purposeful: fade and rise a small distance, draw a line, count a number once. Repeating the same long reveal on every card makes the page feel slow, not premium.
+6. Mobile gets fewer, lighter effects. Test scroll on a real mid range phone. If frames drop, cut effects before cutting content. Never block or reverse the user's scroll direction.
+7. Respect reduced motion fully: no scrubbed movement, no pinning theatrics, content simply present. Keyboard users must reach every link and button in order, and focus must never land on invisible animated content.
+
+Do not: hide content until an animation fires and then fail to fire it, animate the scrollbar itself, or make the user scroll three screens to read one sentence. Storytelling that delays the price, the form, or the answer loses customers.
+
+Verify: scroll fast, scroll slow, jump with anchor links, resize the window, turn reduced motion on, and disable JavaScript. Content is always reachable, nothing overlaps, nothing stays invisible, and the back button and scroll restoration behave.
+
+#### Method 7: Micro-interactions, every click gets an answer
+
+Prompt template: "Give every button a hover, a press and a success state." Add the failure and loading states below to that trio, because a button that can succeed can also fail or wait. Hover is for pointer devices only, so tap and keyboard focus need the same clarity.
+
+What it means: every tap and click gives immediate, truthful feedback, so the user never wonders whether the app heard them. This is the summary method. The full pattern library, with exact timings, lives in the next section, Premium micro-interactions: name it, number it, time it. Use that section to implement. Do not invent a second, conflicting set of timings here.
+
+The minimum bar on every product, before any fancy pattern:
+
+1. Pressed state on every button and tappable card, visible within a frame or two: colour, scale, or ripple, consistent across the app.
+2. Loading state where work takes time, on the element the user touched where possible, with repeat taps blocked. See button to progress in the next section.
+3. Success and failure feedback near the action: toast, inline message, or state change. Failure always says what to do next and keeps the user's input.
+4. Hover and focus states on web and desktop, with a visible focus ring for keyboard users. Hover only information must also be reachable by tap and keyboard.
+5. Transitions that explain where things went: sheet rises from the bottom, detail grows from the tapped card, deleted item collapses or offers undo. Movement should answer a question, not perform.
+
+Guardrails, repeated because they decide whether this feels premium or broken: feedback tells the truth, so success motion waits for server confirmation on money and saved data. Motion is interruptible. Reduced motion and haptics settings are respected. Everything stays smooth on a mid range phone.
+
+Verify: tap every primary action with a slow network. Each one answers at once, blocks double submission where it matters, and ends in a clear success or a clear, recoverable failure.
+
+#### Designer methods verification checklist
+
+Before calling a design done, confirm with evidence:
+
+1. Tokens file exists. Search finds no stray hex colours or random spacing values in screens.
+2. Every gap on three sample screens is a named step from the 8 point scale.
+3. Type scale followed: one headline per section, body at least 15 to 16, labels clear, largest font size tested.
+4. Colour proportions near 60-30-10 on main screens. One primary action stands out per view.
+5. Contrast passes: body text at least 4.5 to 1, large text at least 3 to 1, in light and dark mode.
+6. No generic AI look: no default purple gradient brand, no mixed icon styles, no random radius and shadow on every card.
+7. 3D hero, if present: poster fallback, WebGL off still looks good, headline usable before 3D loads, paused off screen, calm on mobile, still under reduced motion.
+8. Scroll animation, if present: content readable with JavaScript off and reduced motion on, no stuck pin, no invisible content, smooth on a mid range phone.
+9. Every click answers: pressed, loading, success, and failure states present, repeat taps blocked, feedback truthful.
+10. Keyboard path works on web: visible focus, logical order, nothing reachable only by hover or gesture.
+
+Keywords: design system, design tokens, 8 point grid, spacing scale, type scale, typography hierarchy, 60-30-10 colour rule, Three.js hero, WebGL fallback, GSAP ScrollTrigger, scroll driven animation, reduced motion, generic AI design.
 
 ### Premium micro-interactions: name it, number it, time it
 

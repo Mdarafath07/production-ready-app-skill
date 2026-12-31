@@ -214,6 +214,18 @@ Use this list before a release. Mark each item as done, missing, or not needed y
 - [ ] Dependencies reviewed: maintained, licensed, size acceptable
 - [ ] Notifications deep link correctly; marketing opt out honoured
 
+## Designer methods
+- [ ] Tokens locked first: colour roles, two font families, spacing, radius, shadow, one icon style, all in one place
+- [ ] No stray hex colours or random spacing in screens; changing one token updates the whole app
+- [ ] Every gap is a step on the 8 point scale (4, 8, 12, 16, 24, 32, 48, 64, 96); touch targets at least 44 to 48
+- [ ] Type scale followed: one headline per section, body 15 to 16, clear 12 to 13 labels, largest font size tested
+- [ ] Colour near 60-30-10: calm base, supporting surfaces, accent reserved for action, one primary action per view
+- [ ] Contrast passes in light and dark: body text at least 4.5 to 1, large text at least 3 to 1
+- [ ] No generic AI look: no default purple gradient brand, no mixed icons, radius, or shadows
+- [ ] Three.js hero only where it earns its place: poster fallback, WebGL off still good, paused off screen, calm on mobile, still under reduced motion
+- [ ] GSAP ScrollTrigger storytelling: content readable with JavaScript off and reduced motion on, no stuck pin, no invisible content, smooth on mid range phone
+- [ ] Every click answers with pressed, loading, success, and failure states; repeat taps blocked; feedback truthful
+
 ## Premium micro-interactions
 - [ ] Each animation asked for by name, number, and trigger, added one at a time and tested on device
 - [ ] Skeleton placeholders match real card shape, crossfade about 200ms, no layout shift, timeout shows error with retry
