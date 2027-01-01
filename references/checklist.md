@@ -239,3 +239,19 @@ Use this list before a release. Mark each item as done, missing, or not needed y
 - [ ] Serious actions like Pay use about 1 second hold to confirm, early release cancels, accessible alternative exists
 - [ ] Action button becomes its own loader, checkmark only after real confirmation, failure returns label with retry
 - [ ] Reduced motion, haptics off, screen reader, mid range device, and rapid taps all tested
+
+## Liquid glass and physical motion
+- [ ] Glass only over photo, map, colour, or scrolling content, never a plain white or black page; flat screens use a solid token surface
+- [ ] Contrast holds over brightest and darkest background: body text at least 4.5 to 1, large text and essential icons at least 3 to 1, scrim or tint added where needed
+- [ ] Live blur limited to a few small surfaces, frame rate measured on a mid range phone, solid fallback for low end devices, battery saver, and reduced transparency
+- [ ] Liquid glass pill lens slides on a spring about 300ms, icon under lens bends slightly, labels stay readable, fast taps retarget cleanly
+- [ ] Progressive blur header rises from 0 to about 20px toward the top edge, no hard edge, title contrast holds while scrolling
+- [ ] Search button morphs into search bar about 250 to 350ms, tabs shrink to one compact target, close restores tabs, scroll, and focus
+- [ ] Momentum projection uses flick speed to choose the landing card, clamped, always lands on a boundary, precise pickers use detents instead
+- [ ] Rubber banding past the edge resists at about half speed, caps overscroll, springs back about 300 to 400ms, pull to refresh fires once
+- [ ] Specular highlight follows tilt within about plus or minus 15 degrees, smoothed and subtle, permission denied and no sensor paths still look finished, tilt never required
+- [ ] Menu grows from the tapped button and closes back into it, stays in safe area at edges, focus and expanded state handled
+- [ ] Toggle knob squashes and stretches like a drop while sliding, settles round, state readable without colour or motion alone
+- [ ] Hold to confirm glass fill extends the existing hold pattern: about 1 second fill, early release drains in about 300ms, booking starts only on complete fill with idempotency, accessible alternative exists
+- [ ] Island morph grows into a live card with true server status only, stale or offline state shown, dismiss and normal screen path exist, shrinks back to pill
+- [ ] Reduced motion, reduced transparency, screen reader, rapid taps and flicks, and slow network during booking all tested; success shown only after real confirmation
